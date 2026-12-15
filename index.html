@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fender Stratocaster: электрогитары и бас-гитары Fender</title>
+  <meta name="description" content="Интернет-магазин электрогитар и бас-гитар Fender: Stratocaster, Telecaster, Jazz Bass и другие модели. Найдите дилера в вашем городе.">
+  <meta name="theme-color" content="#D7B07D">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- настройки подключения к БД, библиотека Realtime, клиент REST API, логика сайта -->
+  <script src="js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- ========== Шапка ========== -->
+  <header class="site-header" id="site-header">
+    <div class="site-header__inner">
+      <a class="logo" href="#top" aria-label="Fender: на главную">
+        <img class="logo__img" src="images/logo.png" alt="Fender" width="888" height="342">
+      </a>
+
+      <div class="site-header__right">
+        <nav class="main-nav" id="main-nav" aria-label="Основное меню">
+          <ul class="main-nav__list">
+            <li><a class="pill" href="#products">PRODUCTS</a></li>
+            <li><a class="pill" href="#dealers">DEALERS</a></li>
+            <li><a class="pill" href="#about">ABOUT</a></li>
+            <li class="main-nav__extra">
+              <button class="pill" type="button" data-open-modal="search-modal">SEARCH</button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <button class="icon-btn icon-btn--search" type="button" data-open-modal="search-modal" aria-label="Поиск по каталогу">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <circle cx="20" cy="20" r="13"/>
+              <path d="M30 30l13 13"/>
+            </svg>
+          </button>
+          <button class="icon-btn" type="button" data-open-modal="cart-modal" aria-label="Открыть корзину">
+            <svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path d="M3 7h6l5 24h22l5-17H11"/>
+              <circle cx="18" cy="40" r="2.5"/>
+              <circle cx="33" cy="40" r="2.5"/>
+            </svg>
+            <span class="cart-badge" data-cart-count hidden>0</span>
+          </button>
+          <button class="icon-btn burger" type="button" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
+            <span class="burger__line"></span>
+            <span class="burger__line"></span>
+            <span class="burger__line"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Плашка состояния сети: показывается, когда пропал интернет -->
+  <div class="net-banner" id="net-banner" role="status" hidden>
+    <span class="net-banner__dot" aria-hidden="true"></span>
+    <span id="net-banner-text">Нет подключения к интернету. Показаны сохранённые данные, оформить заказ можно после восстановления связи.</span>
+  </div>
+
+  <main id="main">
+    <!-- ========== Первый экран ========== -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__inner">
+        <div class="hero__stage">
+          <p class="hero__display" aria-hidden="true">
+            <span class="hero__display-line">Fender</span>
+            <span class="hero__display-line hero__display-line--second">Stratocaster</span>
+          </p>
+          <div class="hero__glow" aria-hidden="true"></div>
+          <img class="hero__reflection" src="images/stratocaster.png" alt="" width="674" height="983" aria-hidden="true">
+          <img class="hero__guitar" src="images/stratocaster.png" alt="Электрогитара Fender Stratocaster в цвете санберст" width="674" height="983">
+        </div>
+
+        <div class="hero__info">
+          <h1 class="hero__title" id="hero-title">Stratocaster</h1>
+          <p class="hero__text">Настоящая икона рок-н-ролла. Эта модель сочетает в себе невероятный комфорт при игре, универсальный звучащий корпус и тот самый глубокий, сочный тембр, за который музыканты по всему миру выбирают</p>
+          <div class="hero__buy">
+            <p class="price price--hero"><data value="346000" data-hero-price>346 000 ₸</data></p>
+            <button class="btn btn--hero" type="button" data-add="stratocaster">BUY NOW</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Каталог ========== -->
+    <section class="section products" id="products" aria-labelledby="products-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section__title" id="products-title">Popular models</h2>
+          <p class="section__lead">Выберите свою модель: от классики 50-х до современных версий.</p>
+        </div>
+
+        <div class="chips" role="group" aria-label="Фильтр каталога" data-filter-group="products">
+          <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">ALL</button>
+          <button class="chip" type="button" data-filter="guitar" aria-pressed="false">GUITARS</button>
+          <button class="chip" type="button" data-filter="bass" aria-pressed="false">BASSES</button>
+        </div>
+
+        <p class="live-badge" id="live-badge" hidden>
+          <span class="live-badge__dot" aria-hidden="true"></span>
+          <span id="live-badge-text">Цены и наличие обновляются в реальном времени</span>
+        </p>
+
+        <!-- Индикатор загрузки каталога из REST API -->
+        <div class="loader" id="cards-loader" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Загружаем каталог из базы данных…</span>
+        </div>
+
+        <!-- Сообщение, если каталог не загрузился -->
+        <div class="load-error" id="cards-error" role="alert" hidden>
+          <p class="load-error__text" id="cards-error-text"></p>
+          <button class="btn btn--sm btn--outline" type="button" id="cards-retry">ПОВТОРИТЬ</button>
+        </div>
+
+        <!-- Карточки ниже — запасной вариант без сети: main.js заменяет их данными из GET /rest/v1/products -->
+        <ul class="cards" id="cards" aria-live="polite">
+          <li class="cards__item" data-product data-id="stratocaster" data-type="guitar">
+            <article class="card">
+              <div class="card__media">
+                <img class="card__img" src="images/stratocaster.png" alt="Электрогитара Fender Stratocaster" width="674" height="983" loading="lazy">
+              </div>
+              <div class="card__body">
+                <h3 class="card__title">Stratocaster</h3>
+                <p class="card__text">Универсальный звук и комфорт для любой сцены</p>
+                <p class="card__stock" data-stock></p>
+                <div class="card__buy">
+                  <p class="price"><data value="346000">346 000 ₸</data></p>
+                  <button class="btn btn--sm" type="button" data-add="stratocaster">BUY NOW</button>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="cards__item" data-product data-id="telecaster" data-type="guitar">
+            <article class="card">
+              <div class="card__media">
+                <img class="card__img" src="images/telecaster.png" alt="Электрогитара Fender Telecaster" width="800" height="800" loading="lazy">
+              </div>
+              <div class="card__body">
+                <h3 class="card__title">Telecaster</h3>
+                <p class="card__text">Яркий прямой тембр для рока и кантри</p>
+                <p class="card__stock" data-stock></p>
+                <div class="card__buy">
+                  <p class="price"><data value="329000">329 000 ₸</data></p>
+                  <button class="btn btn--sm" type="button" data-add="telecaster">BUY NOW</button>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="cards__item" data-product data-id="jazzmaster" data-type="guitar">
+            <article class="card">
+              <div class="card__media">
+                <img class="card__img" src="images/jazzmaster.png" alt="Электрогитара Jazzmaster" width="800" height="800" loading="lazy">
+              </div>
+              <div class="card__body">
+                <h3 class="card__title">Jazzmaster</h3>
+                <p class="card__text">Мягкий объёмный звук с характером</p>
+                <p class="card__stock" data-stock></p>
+                <div class="card__buy">
+                  <p class="price"><data value="385000">385 000 ₸</data></p>
+                  <button class="btn btn--sm" type="button" data-add="jazzmaster">BUY NOW</button>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="cards__item" data-product data-id="mustang" data-type="guitar">
+            <article class="card">
+              <div class="card__media">
+                <img class="card__img" src="images/mustang.png" alt="Электрогитара Fender Mustang" width="800" height="800" loading="lazy">
+              </div>
+              <div class="card__body">
+                <h3 class="card__title">Mustang</h3>
+                <p class="card__text">Компактный корпус и живая атака</p>
+                <p class="card__stock" data-stock></p>
+                <div class="card__buy">
+                  <p class="price"><data value="298000">298 000 ₸</data></p>
+                  <button class="btn btn--sm" type="button" data-add="mustang">BUY NOW</button>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="cards__item" data-product data-id="jazz-bass" data-type="bass">
+            <article class="card">
+              <div class="card__media">
+                <img class="card__img" src="images/jazz-bass.png" alt="Бас-гитара Fender Jazz Bass" width="800" height="800" loading="lazy">
+              </div>
+              <div class="card__body">
+                <h3 class="card__title">Jazz Bass</h3>
+                <p class="card__text">Тёплый и чёткий бас для любого жанра</p>
+                <p class="card__stock" data-stock></p>
+                <div class="card__buy">
+                  <p class="price"><data value="372000">372 000 ₸</data></p>
+                  <button class="btn btn--sm" type="button" data-add="jazz-bass">BUY NOW</button>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="cards__item" data-product data-id="precision-bass" data-type="bass">
+            <article class="card">
+              <div class="card__media">
+                <img class="card__img" src="images/precision-bass.png" alt="Бас-гитара Fender Precision Bass" width="800" height="800" loading="lazy">
+              </div>
+              <div class="card__body">
+                <h3 class="card__title">Precision Bass</h3>
+                <p class="card__text">Классика баса: плотный мощный низ</p>
+                <p class="card__stock" data-stock></p>
+                <div class="card__buy">
+                  <p class="price"><data value="361000">361 000 ₸</data></p>
+                  <button class="btn btn--sm" type="button" data-add="precision-bass">BUY NOW</button>
+                </div>
+              </div>
+            </article>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== Дилеры и форма обратной связи ========== -->
+    <section class="section dealers" id="dealers" aria-labelledby="dealers-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section__title" id="dealers-title">Dealers</h2>
+          <p class="section__lead">Найдите официального дилера в вашем городе и оставьте заявку.</p>
+        </div>
+
+        <div class="chips" role="group" aria-label="Фильтр по городу" data-filter-group="dealers">
+          <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">ALL CITIES</button>
+          <button class="chip" type="button" data-filter="almaty" aria-pressed="false">ALMATY</button>
+          <button class="chip" type="button" data-filter="astana" aria-pressed="false">ASTANA</button>
+          <button class="chip" type="button" data-filter="shymkent" aria-pressed="false">SHYMKENT</button>
+          <button class="chip" type="button" data-filter="karaganda" aria-pressed="false">KARAGANDA</button>
+        </div>
+
+        <div class="dealers__layout">
+          <ul class="dealer-list" id="dealer-list">
+            <li class="dealer-list__item" data-type="almaty">
+              <article class="dealer">
+                <h3 class="dealer__city">Almaty</h3>
+                <address class="dealer__address">
+                  пр. Абая, 150<br>
+                  <a href="tel:+77000000001">+7 700 000 00 01</a><br>
+                  <span>Ежедневно 10:00–20:00</span>
+                </address>
+                <button class="btn btn--outline btn--sm" type="button" data-contact-city="almaty">CONTACT</button>
+              </article>
+            </li>
+            <li class="dealer-list__item" data-type="astana">
+              <article class="dealer">
+                <h3 class="dealer__city">Astana</h3>
+                <address class="dealer__address">
+                  пр. Туран, 37<br>
+                  <a href="tel:+77000000002">+7 700 000 00 02</a><br>
+                  <span>Ежедневно 10:00–20:00</span>
+                </address>
+                <button class="btn btn--outline btn--sm" type="button" data-contact-city="astana">CONTACT</button>
+              </article>
+            </li>
+            <li class="dealer-list__item" data-type="shymkent">
+              <article class="dealer">
+                <h3 class="dealer__city">Shymkent</h3>
+                <address class="dealer__address">
+                  ул. Кунаева, 12<br>
+                  <a href="tel:+77000000003">+7 700 000 00 03</a><br>
+                  <span>Ежедневно 10:00–19:00</span>
+                </address>
+                <button class="btn btn--outline btn--sm" type="button" data-contact-city="shymkent">CONTACT</button>
+              </article>
+            </li>
+            <li class="dealer-list__item" data-type="karaganda">
+              <article class="dealer">
+                <h3 class="dealer__city">Karaganda</h3>
+                <address class="dealer__address">
+                  пр. Бухар-Жырау, 54<br>
+                  <a href="tel:+77000000004">+7 700 000 00 04</a><br>
+                  <span>Пн–Сб 11:00–19:00</span>
+                </address>
+                <button class="btn btn--outline btn--sm" type="button" data-contact-city="karaganda">CONTACT</button>
+              </article>
+            </li>
+          </ul>
+
+          <form class="form form--card" id="contact-form" action="#" method="post" novalidate aria-labelledby="contact-title">
+            <h3 class="form__title" id="contact-title">Contact a dealer</h3>
+
+            <div class="field">
+              <label class="field__label" for="contact-name">Имя</label>
+              <input class="field__control" type="text" id="contact-name" name="name" autocomplete="name" placeholder="Ваше имя" data-rule="name" required aria-describedby="contact-name-error">
+              <p class="field__error" id="contact-name-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="contact-phone">Телефон</label>
+              <input class="field__control" type="tel" id="contact-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7 700 000 00 00" data-rule="phone" required aria-describedby="contact-phone-error">
+              <p class="field__error" id="contact-phone-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="contact-email">Email</label>
+              <input class="field__control" type="email" id="contact-email" name="email" autocomplete="email" placeholder="name@example.com" data-rule="email" required aria-describedby="contact-email-error">
+              <p class="field__error" id="contact-email-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="contact-city">Город</label>
+              <select class="field__control field__control--select" id="contact-city" name="city" data-rule="select" required aria-describedby="contact-city-error">
+                <option value="">Выберите город</option>
+                <option value="almaty">Алматы</option>
+                <option value="astana">Астана</option>
+                <option value="shymkent">Шымкент</option>
+                <option value="karaganda">Караганда</option>
+              </select>
+              <p class="field__error" id="contact-city-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="contact-message">Сообщение</label>
+              <textarea class="field__control field__control--area" id="contact-message" name="message" rows="4" placeholder="Чем мы можем помочь?" data-rule="text" required aria-describedby="contact-message-error"></textarea>
+              <p class="field__error" id="contact-message-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field field--check">
+              <label class="check">
+                <input class="check__input" type="checkbox" id="contact-consent" name="consent" data-rule="consent" required aria-describedby="contact-consent-error">
+                <span class="check__box" aria-hidden="true"></span>
+                <span class="check__text">Согласен на обработку персональных данных</span>
+              </label>
+              <p class="field__error" id="contact-consent-error" aria-live="polite"></p>
+            </div>
+
+            <button class="btn" type="submit">SEND</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== О бренде ========== -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section__title" id="about-title">About Fender</h2>
+        </div>
+        <div class="about__layout">
+          <p class="about__text">Fender основана Лео Фендером в 1946 году в Калифорнии. Электрогитары и басы бренда звучат на сценах по всему миру: от маленьких клубов до стадионов. Наш магазин собирает лучшие модели в одном месте и помогает найти дилера рядом с вами.</p>
+          <dl class="stats">
+            <div class="stats__item">
+              <dt class="stats__value">1946</dt>
+              <dd class="stats__label">год основания компании</dd>
+            </div>
+            <div class="stats__item">
+              <dt class="stats__value">1951</dt>
+              <dd class="stats__label">Precision Bass: первый серийный электробас</dd>
+            </div>
+            <div class="stats__item">
+              <dt class="stats__value">1954</dt>
+              <dd class="stats__label">дебют Stratocaster</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== Подвал ========== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <p class="site-footer__logo">Fender</p>
+          <p class="site-footer__text">Электрогитары и басы для музыкантов, которые любят живой звук.</p>
+        </div>
+
+        <nav class="site-footer__col" aria-label="Навигация по сайту">
+          <h2 class="site-footer__title">Menu</h2>
+          <ul class="site-footer__list">
+            <li><a href="#products">PRODUCTS</a></li>
+            <li><a href="#dealers">DEALERS</a></li>
+            <li><a href="#about">ABOUT</a></li>
+          </ul>
+        </nav>
+
+        <div class="site-footer__col">
+          <h2 class="site-footer__title">Contacts</h2>
+          <address class="site-footer__address">
+            <a href="mailto:info@fender-demo.kz">info@fender-demo.kz</a><br>
+            <a href="tel:+77000000000">+7 700 000 00 00</a><br>
+            Алматы, пр. Абая, 150
+          </address>
+        </div>
+
+        <form class="form form--footer" id="subscribe-form" action="#" method="post" novalidate aria-labelledby="subscribe-title">
+          <h2 class="site-footer__title" id="subscribe-title">Newsletter</h2>
+          <div class="field">
+            <label class="field__label field__label--light" for="subscribe-email">Email для новостей</label>
+            <input class="field__control" type="email" id="subscribe-email" name="email" autocomplete="email" placeholder="name@example.com" data-rule="email" required aria-describedby="subscribe-email-error">
+            <p class="field__error field__error--light" id="subscribe-email-error" aria-live="polite"></p>
+          </div>
+          <button class="btn" type="submit">JOIN</button>
+        </form>
+      </div>
+      <p class="site-footer__copy">
+        © 2026 Fender · учебный проект ·
+        <a class="site-footer__link" href="admin/">Вход для сотрудников (касса)</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========== Модальные окна ========== -->
+  <dialog class="modal modal--cart" id="cart-modal" aria-labelledby="cart-title">
+    <div class="modal__box">
+      <div class="modal__head">
+        <h2 class="modal__title" id="cart-title">Your cart</h2>
+        <button class="modal__close" type="button" data-close-modal aria-label="Закрыть корзину">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        </button>
+      </div>
+
+      <p class="modal__empty" id="cart-empty">Корзина пуста. Добавьте гитару из каталога.</p>
+      <ul class="cart-list" id="cart-list"></ul>
+
+      <p class="cart-total" id="cart-total-row" hidden>
+        <span>Итого</span>
+        <data id="cart-total" value="0">0 ₸</data>
+      </p>
+
+      <form class="form" id="checkout-form" action="#" method="post" novalidate aria-labelledby="checkout-title">
+        <h3 class="form__title form__title--sm" id="checkout-title">Delivery</h3>
+
+        <div class="field">
+          <label class="field__label" for="checkout-name">Имя</label>
+          <input class="field__control" type="text" id="checkout-name" name="name" autocomplete="name" placeholder="Ваше имя" data-rule="name" required aria-describedby="checkout-name-error">
+          <p class="field__error" id="checkout-name-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="checkout-phone">Телефон</label>
+          <input class="field__control" type="tel" id="checkout-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7 700 000 00 00" data-rule="phone" required aria-describedby="checkout-phone-error">
+          <p class="field__error" id="checkout-phone-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="checkout-address">Адрес доставки</label>
+          <input class="field__control" type="text" id="checkout-address" name="address" autocomplete="street-address" placeholder="Город, улица, дом" data-rule="address" required aria-describedby="checkout-address-error">
+          <p class="field__error" id="checkout-address-error" aria-live="polite"></p>
+        </div>
+
+        <p class="form__note">Оплата при получении. Мы позвоним, чтобы подтвердить заказ.</p>
+        <button class="btn" type="submit" id="checkout-submit">CHECKOUT</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="search-modal" aria-labelledby="search-title">
+    <div class="modal__box">
+      <div class="modal__head">
+        <h2 class="modal__title" id="search-title">Search</h2>
+        <button class="modal__close" type="button" data-close-modal aria-label="Закрыть поиск">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <label class="field__label" for="search-input">Название модели</label>
+        <input class="field__control" type="search" id="search-input" name="q" placeholder="Например, Telecaster" autocomplete="off">
+      </div>
+      <ul class="search-results" id="search-results" aria-live="polite"></ul>
+      <p class="modal__empty" id="search-empty" hidden>Ничего не найдено. Попробуйте другое название.</p>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal--message" id="message-modal" aria-labelledby="message-title">
+    <div class="modal__box">
+      <div class="modal__head">
+        <h2 class="modal__title" id="message-title">Thank you</h2>
+        <button class="modal__close" type="button" data-close-modal aria-label="Закрыть окно">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        </button>
+      </div>
+      <p class="modal__text" id="message-text"></p>
+      <button class="btn" type="button" data-close-modal>OK</button>
+    </div>
+  </dialog>
+
+  <!-- Шаблон строки корзины -->
+  <template id="cart-item-template">
+    <li class="cart-item">
+      <img class="cart-item__img" src="" alt="" width="96" height="96">
+      <div class="cart-item__info">
+        <h3 class="cart-item__name"></h3>
+        <p class="cart-item__price"></p>
+        <div class="qty">
+          <button class="qty__btn" type="button" data-action="dec" aria-label="Уменьшить количество">−</button>
+          <output class="qty__value">1</output>
+          <button class="qty__btn" type="button" data-action="inc" aria-label="Увеличить количество">+</button>
+          <button class="cart-item__remove" type="button" data-action="remove">Удалить</button>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <!-- Шаблон карточки товара (заполняется данными из REST API) -->
+  <template id="card-template">
+    <li class="cards__item" data-product>
+      <article class="card">
+        <div class="card__media">
+          <img class="card__img" src="" alt="" width="800" height="800" loading="lazy">
+        </div>
+        <div class="card__body">
+          <h3 class="card__title"></h3>
+          <p class="card__text"></p>
+          <p class="card__stock" data-stock></p>
+          <div class="card__buy">
+            <p class="price"><data value="0"></data></p>
+            <button class="btn btn--sm" type="button" data-add>BUY NOW</button>
+          </div>
+        </div>
+      </article>
+    </li>
+  </template>
+
+  <!-- Всплывающие уведомления (успех, ошибки сети, изменения в реальном времени) -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

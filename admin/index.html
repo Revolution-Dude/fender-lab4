@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Касса Fender: продажи, заказы и товары</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2D241A">
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500&display=swap">
+  <link rel="stylesheet" href="admin.css">
+  <script src="../js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <!-- ========== Вход ========== -->
+  <main class="login" id="login-screen">
+    <form class="login__box" id="login-form" novalidate>
+      <img class="login__logo" src="../images/logo.png" alt="Fender" width="888" height="342">
+      <h1 class="login__title">Касса</h1>
+      <p class="login__lead">Вход для сотрудников магазина</p>
+
+      <div class="field">
+        <label class="field__label" for="login-login">Логин</label>
+        <input class="input" id="login-login" name="login" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="например, kassir1" required>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="login-password">Пароль</label>
+        <div class="password">
+          <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="password__toggle" type="button" data-toggle-password="login-password" aria-label="Показать пароль">👁</button>
+        </div>
+        <p class="field__hint field__hint--warn" id="caps-warning" hidden>Включён Caps Lock — пароль вводится заглавными буквами</p>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="login-remember">
+        <span>Запомнить на этом компьютере (12 часов)</span>
+      </label>
+
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+
+      <button class="btn btn--big" type="submit" id="login-submit">ВОЙТИ</button>
+      <p class="login__note">Пароли хранятся в базе только в виде bcrypt-хеша. Забыли пароль — обратитесь к администратору.</p>
+      <a class="login__back" href="../">← На сайт магазина</a>
+    </form>
+  </main>
+
+  <!-- ========== Рабочее место ========== -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <a class="topbar__brand" href="../" title="Открыть сайт магазина">
+        <img src="../images/logo.png" alt="Fender" width="888" height="342">
+        <span>Касса</span>
+      </a>
+      <p class="topbar__live" id="live-status"><span class="dot"></span><span id="live-text">Подключение…</span></p>
+      <div class="topbar__user">
+        <span class="topbar__name" id="user-name"></span>
+        <span class="badge" id="user-role"></span>
+        <button class="btn btn--ghost btn--sm" type="button" id="logout">Выйти</button>
+      </div>
+    </header>
+
+    <div class="net-banner" id="net-banner" role="status" hidden>Нет подключения к интернету. Продажи и изменения не сохранятся, пока связь не вернётся.</div>
+
+    <section class="stats" aria-label="Сводка за сегодня">
+      <div class="stat"><span class="stat__label">Выручка сегодня</span><span class="stat__value" id="stat-revenue">—</span></div>
+      <div class="stat"><span class="stat__label">Продаж сегодня</span><span class="stat__value" id="stat-orders">—</span></div>
+      <button class="stat stat--link" type="button" data-go="orders"><span class="stat__label">Новые заказы с сайта</span><span class="stat__value" id="stat-new">—</span></button>
+      <button class="stat stat--link" type="button" data-go="products"><span class="stat__label">Заканчиваются (≤ 2 шт.)</span><span class="stat__value" id="stat-low">—</span></button>
+    </section>
+
+    <nav class="tabs" aria-label="Разделы кассы">
+      <button class="tab is-active" type="button" data-tab="pos">🛒 Продажа</button>
+      <button class="tab" type="button" data-tab="orders">📦 Заказы <span class="tab__count" id="count-orders" hidden></span></button>
+      <button class="tab" type="button" data-tab="products">🎸 Товары</button>
+      <button class="tab" type="button" data-tab="leads">✉️ Заявки <span class="tab__count" id="count-leads" hidden></span></button>
+      <button class="tab" type="button" data-tab="subscribers">📰 Подписчики</button>
+      <button class="tab" type="button" data-tab="staff" data-admin-only hidden>👥 Сотрудники</button>
+      <button class="tab" type="button" data-tab="account">🔑 Мой пароль</button>
+    </nav>
+
+    <!-- ---------- Продажа ---------- -->
+    <section class="panel is-active" id="tab-pos" aria-label="Продажа">
+      <div class="pos">
+        <div class="pos__catalog">
+          <div class="toolbar">
+            <input class="input input--search" type="search" id="pos-search" placeholder="Найти гитару по названию…" autocomplete="off">
+            <div class="segmented" role="group" aria-label="Тип">
+              <button type="button" class="is-active" data-pos-type="all">Все</button>
+              <button type="button" data-pos-type="guitar">Гитары</button>
+              <button type="button" data-pos-type="bass">Басы</button>
+            </div>
+          </div>
+          <p class="hint">Нажмите на гитару, чтобы добавить её в чек. Нажмите ещё раз — количество увеличится.</p>
+          <div class="loader" data-loader="pos"><span class="spinner"></span>Загружаем товары…</div>
+          <ul class="tiles" id="pos-tiles"></ul>
+        </div>
+
+        <aside class="receipt" aria-label="Чек">
+          <h2 class="receipt__title">Чек</h2>
+          <p class="empty" id="receipt-empty">Чек пуст. Выберите товар слева.</p>
+          <ul class="receipt__list" id="receipt-list"></ul>
+          <p class="receipt__total"><span>Итого</span><strong id="receipt-total">0 ₸</strong></p>
+
+          <form class="receipt__form" id="sell-form" novalidate>
+            <fieldset class="pay">
+              <legend>Способ оплаты</legend>
+              <label class="pay__option"><input type="radio" name="payment" value="cash" checked><span>💵 Наличные</span></label>
+              <label class="pay__option"><input type="radio" name="payment" value="card"><span>💳 Карта</span></label>
+            </fieldset>
+
+            <div class="cash" id="cash-box">
+              <label class="field__label" for="cash-given">Получено от покупателя, ₸</label>
+              <input class="input" id="cash-given" inputmode="numeric" placeholder="0" autocomplete="off">
+              <div class="quick" id="cash-quick"></div>
+              <p class="change" id="cash-change"></p>
+            </div>
+
+            <details class="customer">
+              <summary>Данные покупателя (необязательно)</summary>
+              <div class="field">
+                <label class="field__label" for="sell-name">Имя</label>
+                <input class="input" id="sell-name" name="customer_name" autocomplete="off">
+                <p class="field__error"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="sell-phone">Телефон</label>
+                <input class="input" id="sell-phone" name="customer_phone" inputmode="tel" placeholder="+7 700 000 00 00" autocomplete="off" data-phone>
+                <p class="field__error"></p>
+              </div>
+            </details>
+
+            <button class="btn btn--big btn--accent" type="submit" id="sell-submit" disabled>ПРОБИТЬ ПРОДАЖУ</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="receipt-clear" disabled>Очистить чек</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- Заказы ---------- -->
+    <section class="panel" id="tab-orders" aria-label="Заказы">
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Фильтр заказов" id="order-filter">
+          <button type="button" class="is-active" data-status="active">В работе</button>
+          <button type="button" data-status="new">Новые</button>
+          <button type="button" data-status="done">Выполненные</button>
+          <button type="button" data-status="cancelled">Отменённые</button>
+          <button type="button" data-status="all">Все</button>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="button" data-reload="orders">↻ Обновить</button>
+      </div>
+      <p class="hint">Заказ проходит путь: <b>Новый → Подтверждён → Отправлен → Выполнен</b>. Нажимайте зелёную кнопку, чтобы перевести его на следующий шаг. Отмена вернёт товар на склад.</p>
+      <div class="loader" data-loader="orders"><span class="spinner"></span>Загружаем заказы…</div>
+      <ul class="orders" id="orders-list"></ul>
+    </section>
+
+    <!-- ---------- Товары ---------- -->
+    <section class="panel" id="tab-products" aria-label="Товары">
+      <div class="toolbar">
+        <button class="btn btn--accent" type="button" id="product-add">＋ ДОБАВИТЬ ГИТАРУ</button>
+        <input class="input input--search" type="search" id="product-search" placeholder="Поиск по названию…" autocomplete="off">
+        <label class="check"><input type="checkbox" id="show-hidden"><span>Показать скрытые</span></label>
+      </div>
+      <p class="hint">Остаток меняйте кнопками − и +. «Скрыть» убирает гитару с сайта, но не удаляет её — вернуть можно в любой момент.</p>
+      <div class="loader" data-loader="products"><span class="spinner"></span>Загружаем товары…</div>
+      <ul class="plist" id="products-list"></ul>
+    </section>
+
+    <!-- ---------- Заявки ---------- -->
+    <section class="panel" id="tab-leads" aria-label="Заявки">
+      <div class="toolbar"><h2 class="panel__title">Заявки дилерам</h2><button class="btn btn--ghost btn--sm" type="button" data-reload="leads">↻ Обновить</button></div>
+      <div class="loader" data-loader="leads"><span class="spinner"></span>Загружаем заявки…</div>
+      <ul class="orders" id="leads-list"></ul>
+    </section>
+
+    <!-- ---------- Подписчики ---------- -->
+    <section class="panel" id="tab-subscribers" aria-label="Подписчики">
+      <div class="toolbar"><h2 class="panel__title">Подписчики рассылки</h2><button class="btn btn--ghost btn--sm" type="button" id="copy-emails">📋 Скопировать все email</button></div>
+      <div class="loader" data-loader="subscribers"><span class="spinner"></span>Загружаем…</div>
+      <ul class="rows" id="subscribers-list"></ul>
+    </section>
+
+    <!-- ---------- Сотрудники ---------- -->
+    <section class="panel" id="tab-staff" aria-label="Сотрудники">
+      <div class="grid2">
+        <div class="box">
+          <h2 class="panel__title">Сотрудники</h2>
+          <div class="loader" data-loader="staff"><span class="spinner"></span>Загружаем…</div>
+          <ul class="rows" id="staff-list"></ul>
+        </div>
+        <form class="box form" id="staff-form" novalidate>
+          <h2 class="panel__title">Новый сотрудник</h2>
+          <div class="field">
+            <label class="field__label" for="staff-name">Имя и фамилия</label>
+            <input class="input" id="staff-name" name="full_name" autocomplete="off" placeholder="Дана Сейтова">
+            <p class="field__error"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="staff-login">Логин для входа</label>
+            <input class="input" id="staff-login" name="login" autocomplete="off" autocapitalize="off" placeholder="dana">
+            <p class="field__hint">Латинские буквы и цифры, 3–32 символа</p>
+            <p class="field__error"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="staff-password">Пароль</label>
+            <div class="password">
+              <input class="input" id="staff-password" name="password" type="text" autocomplete="new-password">
+              <button class="password__toggle" type="button" id="staff-generate" title="Придумать надёжный пароль">🎲</button>
+            </div>
+            <p class="field__hint">Минимум 8 символов, буквы и цифры. Передайте пароль сотруднику лично.</p>
+            <p class="field__error"></p>
+          </div>
+          <fieldset class="pay">
+            <legend>Роль</legend>
+            <label class="pay__option"><input type="radio" name="role" value="cashier" checked><span>Кассир</span></label>
+            <label class="pay__option"><input type="radio" name="role" value="admin"><span>Администратор</span></label>
+          </fieldset>
+          <button class="btn btn--accent" type="submit">СОЗДАТЬ</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ---------- Мой пароль ---------- -->
+    <section class="panel" id="tab-account" aria-label="Мой пароль">
+      <form class="box form form--narrow" id="password-form" novalidate>
+        <h2 class="panel__title">Сменить пароль</h2>
+        <div class="field">
+          <label class="field__label" for="pw-old">Текущий пароль</label>
+          <input class="input" id="pw-old" name="old" type="password" autocomplete="current-password">
+          <p class="field__error"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="pw-new">Новый пароль</label>
+          <input class="input" id="pw-new" name="new" type="password" autocomplete="new-password">
+          <p class="field__hint">Минимум 8 символов, буквы и цифры</p>
+          <p class="field__error"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="pw-repeat">Повторите новый пароль</label>
+          <input class="input" id="pw-repeat" name="repeat" type="password" autocomplete="new-password">
+          <p class="field__error"></p>
+        </div>
+        <button class="btn btn--accent" type="submit">СОХРАНИТЬ</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ========== Окно «Добавить / изменить гитару» ========== -->
+  <dialog class="modal modal--wide" id="product-modal" aria-labelledby="product-modal-title">
+    <form class="product-form" id="product-form" novalidate>
+      <div class="modal__head">
+        <h2 class="modal__title" id="product-modal-title">Новая гитара</h2>
+        <button class="modal__close" type="button" data-close aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="product-form__grid">
+        <div class="product-form__fields">
+          <input type="hidden" name="id">
+          <div class="field">
+            <label class="field__label" for="pf-name">1. Название модели</label>
+            <input class="input" id="pf-name" name="name" maxlength="60" placeholder="Например, Player Stratocaster HSS" autocomplete="off">
+            <p class="field__error"></p>
+          </div>
+
+          <fieldset class="field pay pay--type">
+            <legend class="field__label">2. Тип</legend>
+            <label class="pay__option"><input type="radio" name="type" value="guitar" checked><span>🎸 Электрогитара</span></label>
+            <label class="pay__option"><input type="radio" name="type" value="bass"><span>🎸 Бас-гитара</span></label>
+            <p class="field__error"></p>
+          </fieldset>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="pf-price">3. Цена, ₸</label>
+              <input class="input input--money" id="pf-price" name="price" inputmode="numeric" placeholder="350 000" autocomplete="off">
+              <p class="field__error"></p>
+            </div>
+            <div class="field">
+              <span class="field__label" id="pf-stock-label">4. Сколько на складе</span>
+              <div class="stepper" role="group" aria-labelledby="pf-stock-label">
+                <button type="button" data-step="-1" aria-label="Меньше">−</button>
+                <input class="input" id="pf-stock" name="stock" inputmode="numeric" value="1" aria-labelledby="pf-stock-label">
+                <button type="button" data-step="1" aria-label="Больше">+</button>
+              </div>
+              <p class="field__error"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="pf-description">5. Короткое описание <span class="counter" id="pf-counter">0/200</span></label>
+            <textarea class="input input--area" id="pf-description" name="description" maxlength="200" rows="2" placeholder="Например: Яркий звук и удобный гриф для начинающих"></textarea>
+            <p class="field__error"></p>
+          </div>
+
+          <div class="field">
+            <span class="field__label">6. Фото</span>
+            <div class="gallery" id="pf-gallery" role="radiogroup" aria-label="Фото гитары"></div>
+            <label class="btn btn--ghost btn--sm upload">
+              📷 Загрузить своё фото
+              <input type="file" id="pf-file" accept="image/png,image/jpeg,image/webp" hidden>
+            </label>
+            <input type="hidden" name="image">
+            <p class="field__error" data-error-for="image"></p>
+          </div>
+        </div>
+
+        <div class="product-form__preview">
+          <p class="field__label">Так гитара будет выглядеть на сайте:</p>
+          <article class="preview-card">
+            <div class="preview-card__media"><img id="pv-img" src="../images/logo.png" alt=""></div>
+            <h3 class="preview-card__title" id="pv-name">Название</h3>
+            <p class="preview-card__text" id="pv-text">Описание</p>
+            <p class="preview-card__stock" id="pv-stock"></p>
+            <div class="preview-card__buy"><span class="preview-card__price" id="pv-price">0 ₸</span><span class="preview-card__btn">BUY NOW</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="modal__foot">
+        <button class="btn btn--ghost" type="button" data-close>Отмена</button>
+        <button class="btn btn--accent" type="submit" id="pf-submit">СОХРАНИТЬ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== Подтверждение действия ========== -->
+  <dialog class="modal" id="confirm-modal" aria-labelledby="confirm-title">
+    <div class="modal__box">
+      <h2 class="modal__title" id="confirm-title">Вы уверены?</h2>
+      <p id="confirm-text"></p>
+      <div class="modal__foot">
+        <button class="btn btn--ghost" type="button" id="confirm-no">Нет, вернуться</button>
+        <button class="btn btn--danger" type="button" id="confirm-yes">Да</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== Чек после продажи ========== -->
+  <dialog class="modal" id="check-modal" aria-labelledby="check-title">
+    <div class="modal__box check-print" id="check-print">
+      <h2 class="modal__title" id="check-title">Продажа №</h2>
+      <ul class="check-lines" id="check-lines"></ul>
+      <p class="receipt__total"><span>Итого</span><strong id="check-total"></strong></p>
+      <p id="check-extra"></p>
+      <div class="modal__foot no-print">
+        <button class="btn btn--ghost" type="button" id="check-print-btn">🖨 Печать</button>
+        <button class="btn btn--accent" type="button" data-close>СЛЕДУЮЩИЙ ПОКУПАТЕЛЬ</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

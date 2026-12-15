@@ -1,0 +1,16 @@
+{
+  "name": "Fender design",
+  "id": "fender-design-lab4",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "*"
+    ],
+    "reasoning": "Загружает картинки гитар и логотип с адреса сайта (SITE_URL), который указывает пользователь."
+  }
+}
