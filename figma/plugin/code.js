@@ -18,7 +18,7 @@
  */
 
 // ⬇⬇⬇ адрес сайта, с которого брать картинки (со слэшем на конце)
-const SITE_URL = 'https://ВАШ-ЛОГИН.github.io/fender-lab4/';
+const SITE_URL = 'https://revolution-dude.github.io/fender-lab4/';
 const IS_PLUGIN = true;
 
 /* ==========================================================================
